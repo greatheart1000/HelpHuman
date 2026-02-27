@@ -1,0 +1,60 @@
+server:
+  port: 8080
+  mode: debug  # debug, release, test
+  read_timeout: 60s
+  write_timeout: 60s
+  allow_origins:
+    - http://localhost:3000
+    - http://localhost:8080
+    - http://127.0.0.1:3000
+    - http://127.0.0.1:5173
+
+# For local development, use localhost
+# For Docker environment, change to service names (mysql, redis, kafka)
+database:
+  driver: mysql
+  host: localhost    # Docker: mysql
+  port: 3306
+  username: root     # Docker: helpnet
+  password: helpnet123  # Docker: helpnet_password
+  database: helpnet
+  charset: utf8mb4
+  max_idle_conns: 10
+  max_open_conns: 100
+  conn_max_lifetime: 3600  # seconds
+
+redis:
+  host: localhost    # Docker: redis
+  port: 6379
+  password: ""
+  db: 0
+  pool_size: 10
+  min_idle_conn: 5
+
+kafka:
+  brokers:
+    - localhost:9092  # Docker: kafka:29092
+  group_id: helpnet-consumer
+  topics:
+    ai_request: ai-generate
+    notify: notifications
+
+jwt:
+  secret: helpnet-jwt-secret-key-change-in-production-env
+  expire_time: 168h  # 7 days
+  issuer: helpnet
+
+ai:
+  base_url: http://ai-service:8000
+  api_key: ""
+  model: qwen-turbo
+  timeout: 30
+  max_retries: 3
+
+log:
+  level: info  # debug, info, warn, error
+  filename: logs/helpnet.log
+  max_size: 100  # MB
+  max_backups: 3
+  max_age: 28  # days
+  compress: true

@@ -1,0 +1,206 @@
+# Intent Keywords Configuration
+# Keywords for rule-based intent recognition
+# This file can be dynamically updated without code changes
+
+# Agricultural related intents
+sell_product:
+  agent_type: "agricultural"
+  description: "User wants to sell agricultural products"
+  keywords:
+    - "卖"
+    - "出售"
+    - "上架"
+    - "发布商品"
+    - "我要卖"
+    - "农产品"
+    - "水果"
+    - "蔬菜"
+    - "土特产"
+    - "鸡蛋"
+    - "蜂蜜"
+    - "玉米"
+    - "苹果"
+    - "橙子"
+    - "大米"
+    - "小麦"
+    - "花生"
+    - "核桃"
+    - "红枣"
+    - "香菇"
+    - "木耳"
+  examples:
+    - "我想卖苹果"
+    - "帮我上架这些农产品"
+    - "我要出售家里的土特产"
+
+price_inquiry:
+  agent_type: "agricultural"
+  description: "User is asking about product prices"
+  keywords:
+    - "多少钱"
+    - "价格"
+    - "卖多少钱"
+    - "怎么定价"
+    - "什么价"
+    - "多少钱一斤"
+    - "市场价"
+    - "收购价"
+    - "批发价"
+  examples:
+    - "苹果多少钱一斤"
+    - "这个怎么定价"
+
+farming_advice:
+  agent_type: "agricultural"
+  description: "User needs farming/planting advice"
+  keywords:
+    - "种植"
+    - "养殖"
+    - "施肥"
+    - "浇水"
+    - "病虫害"
+    - "农药"
+    - "种子"
+    - "育苗"
+    - "收获"
+    - "怎么种"
+    - "怎么养"
+  examples:
+    - "苹果树怎么种"
+    - "怎么防治病虫害"
+
+# Psychological support related intents
+emotional_support:
+  agent_type: "comfort"
+  description: "User needs emotional support"
+  keywords:
+    - "难过"
+    - "开心"
+    - "焦虑"
+    - "担心"
+    - "压力"
+    - "累"
+    - "烦"
+    - "迷茫"
+    - "孤独"
+    - "寂寞"
+    - "想找人聊"
+    - "心情不好"
+    - "不开心"
+    - "伤心"
+    - "痛苦"
+    - "抑郁"
+    - "失眠"
+    - "烦躁"
+    - "无助"
+    - "绝望"
+  examples:
+    - "我最近很焦虑"
+    - "感觉压力好大"
+    - "心情不好想找人聊聊"
+
+chitchat:
+  agent_type: "comfort"
+  description: "Casual conversation"
+  keywords:
+    - "你好"
+    - "在吗"
+    - "早上好"
+    - "晚上好"
+    - "天气"
+    - "吃饭"
+    - "嗨"
+    - "哈喽"
+    - "怎么样"
+    - "最近"
+    - "聊聊天"
+  examples:
+    - "你好啊"
+    - "最近天气怎么样"
+    - "在吗，聊聊"
+
+crisis_help:
+  agent_type: "comfort"
+  description: "User is in crisis situation - requires immediate attention"
+  keywords:
+    - "不想活了"
+    - "自杀"
+    - "结束生命"
+    - "轻生"
+    - "绝望"
+    - "活不下去"
+    - "想死"
+    - "没有希望"
+    - "活够了"
+    - "没意义"
+  examples:
+    - "我不想活了"
+    - "活着没意思"
+  priority: "high"  # High priority intent
+
+# Job matching related intents
+find_job:
+  agent_type: "job_matching"
+  description: "User is looking for a job"
+  keywords:
+    - "找工作"
+    - "求职"
+    - "招聘"
+    - "应聘"
+    - "职位"
+    - "岗位"
+    - "招人"
+    - "兼职"
+    - "全职"
+    - "我想工作"
+    - "想上班"
+    - "就业"
+    - "工作机会"
+    - "招聘信息"
+  examples:
+    - "我想找工作"
+    - "有什么岗位推荐"
+    - "帮我找份兼职"
+
+resume_help:
+  agent_type: "job_matching"
+  description: "User needs help with resume"
+  keywords:
+    - "简历"
+    - "怎么写简历"
+    - "简历模板"
+    - "自我介绍"
+    - "简历怎么写"
+    - "优化简历"
+    - "简历修改"
+  examples:
+    - "帮我看看简历"
+    - "简历怎么写"
+
+career_advice:
+  agent_type: "job_matching"
+  description: "User needs career advice"
+  keywords:
+    - "职业规划"
+    - "职业发展"
+    - "职业建议"
+    - "跳槽"
+    - "转行"
+    - "升职"
+    - "面试技巧"
+    - "职业方向"
+  examples:
+    - "我该不该跳槽"
+    - "职业规划怎么做"
+
+# Intent priority (higher number = higher priority)
+priority:
+  crisis_help: 100
+  emotional_support: 50
+  find_job: 30
+  sell_product: 30
+  price_inquiry: 25
+  resume_help: 25
+  career_advice: 25
+  farming_advice: 20
+  chitchat: 10

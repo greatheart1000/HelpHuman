@@ -1,0 +1,1086 @@
+openapi: 3.0.3
+info:
+  title: 帮助网 - 助农直通车 API
+  description: |
+    助农直通车模块API接口规范
+
+    ## 认证方式
+    所有接口需要JWT Token认证，请在请求头中携带:
+    ```
+    Authorization: Bearer {token}
+    ```
+
+  version: 1.0.0
+  contact:
+    name: HelpNet Team
+    email: tech@helpnet.example.com
+
+servers:
+  - url: https://api.helpnet.example.com/v1
+    description: 生产环境
+  - url: https://api-staging.helpnet.example.com/v1
+    description: 测试环境
+  - url: http://localhost:8001/v1
+    description: 本地开发
+
+tags:
+  - name: 农产品管理
+    description: 农产品发布、查询、管理
+  - name: 交易订单
+    description: 订单创建、支付、查询
+  - name: IM消息
+    description: 即时通讯
+  - name: AI服务
+    description: AI辅助功能
+
+paths:
+  /products:
+    post:
+      tags:
+        - 农产品管理
+      summary: 发布农产品 (AI辅助)
+      description: |
+        上传农产品图片和语音描述，AI自动生成：
+        - 商品标题和描述
+        - 营销文案 (3种风格)
+        - 定价建议
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - images
+                - category_id
+                - price
+                - origin_province
+                - origin_city
+              properties:
+                images:
+                  type: array
+                  description: 商品图片 (最多9张)
+                  items:
+                    type: string
+                    format: binary
+                  maxItems: 9
+                voice:
+                  type: string
+                  format: binary
+                  description: 语音描述 (可选，AI将转文字)
+                category_id:
+                  type: integer
+                  description: 品类ID
+                  example: 1
+                price:
+                  type: number
+                  format: decimal
+                  description: 单价 (元)
+                  example: 29.9
+                stock:
+                  type: integer
+                  description: 库存
+                  default: 1
+                  example: 500
+                unit:
+                  type: string
+                  description: 单位
+                  enum: [斤, 公斤, 克, 个, 箱]
+                  default: 斤
+                origin_province:
+                  type: string
+                  description: 产地省份
+                  example: 山东
+                origin_city:
+                  type: string
+                  description: 产地城市
+                  example: 烟台
+                origin_address:
+                  type: string
+                  description: 详细地址
+                  example: 栖霞市桃村镇
+                latitude:
+                  type: number
+                  format: decimal
+                  description: 纬度
+                longitude:
+                  type: number
+                  format: decimal
+                  description: 经度
+      responses:
+        '200':
+          description: 发布成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+              example:
+                code: 0
+                message: success
+                data:
+                  product_id: 20001
+                  status: pending
+                  ai_generated:
+                    title: 山东烟台红富士苹果
+                    description: |
+                      来自烟台苹果核心产区，果农自家果园种植。果型端正，色泽鲜艳，口感脆甜多汁，含糖量高达14度以上。不打蜡、不催熟、不打甜蜜素，自然成熟。
+                    marketing_copies:
+                      - platform: wechat
+                        content: |
+                          【产地直供】烟台红富士苹果，自家果园种出来的！
+
+                          🍎 果农老王凌晨采摘，当天发货
+                          🍎 不打蜡不催熟，自然成熟更健康
+                          🍎 脆甜多汁，含糖量14度+
+                          🍎 29.9元/斤，满100包邮
+
+                          扫码下单，新鲜到家！
+                      - platform: xiaohongshu
+                        content: |
+                          🍎来自烟台的甜蜜暴击！
+
+                          果农伯伯凌晨4点采摘的红富士，每一颗都吸饱了阳光。
+
+                          第一次吃到这么甜的苹果！
+                          一口下去，汁水真的会流出来😭
+
+                          #助农 #烟台苹果 #水果自由
+                      - platform: douyin
+                        content: |
+                          【镜头展示果园】
+                          【特写苹果切开的瞬间，汁水四溢】
+                          家人们谁懂啊！这苹果真的绝了！
+                          点击左下角小黄车，果农伯伯产地直发！
+                    suggested_price: 28.5
+                    price_reason: 同类商品近期均价28-35元，建议定价29.9元，具有竞争力
+                timestamp: 1709025600
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+    get:
+      tags:
+        - 农产品管理
+      summary: 获取农产品列表
+      description: 支持筛选、排序、搜索
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: category_id
+          in: query
+          schema:
+            type: integer
+          description: 品类ID
+        - name: province
+          in: query
+          schema:
+            type: string
+          description: 省份筛选
+          example: 山东
+        - name: city
+          in: query
+          schema:
+            type: string
+          description: 城市筛选
+        - name: keyword
+          in: query
+          schema:
+            type: string
+          description: 搜索关键词
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [price_asc, price_desc, distance, hot, new]
+            default: new
+          description: 排序方式
+        - name: price_min
+          in: query
+          schema:
+            type: number
+          description: 最低价格
+        - name: price_max
+          in: query
+          schema:
+            type: number
+          description: 最高价格
+        - name: latitude
+          in: query
+          schema:
+            type: number
+          description: 用户纬度 (用于距离排序)
+        - name: longitude
+          in: query
+          schema:
+            type: number
+          description: 用户经度 (用于距离排序)
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                            description: 总数
+                          page:
+                            type: integer
+                          page_size:
+                            type: integer
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/ProductListItem'
+              example:
+                code: 0
+                message: success
+                data:
+                  total: 156
+                  page: 1
+                  page_size: 20
+                  items:
+                    - id: 20001
+                      title: 山东烟台红富士苹果
+                      cover_image: https://cdn.helpnet.example.com/products/20001_cover.jpg
+                      price: 29.9
+                      original_price: 35
+                      stock: 500
+                      unit: 斤
+                      location: 山东烟台栖霞市
+                      seller:
+                        id: 10001
+                        nickname: 果农老王
+                        avatar: https://cdn.helpnet.example.com/avatars/10001.jpg
+                        credit_score: 95
+                        is_verified: true
+                      distance: 125.5
+                      sold_count: 328
+                      status: approved
+                timestamp: 1709025600
+
+  /products/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: 商品ID
+
+    get:
+      tags:
+        - 农产品管理
+      summary: 获取商品详情
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProductDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - 农产品管理
+      summary: 更新商品信息
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - 农产品管理
+      summary: 下架商品
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /products/{id}/favorite:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    post:
+      tags:
+        - 农产品管理
+      summary: 收藏商品
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+
+    delete:
+      tags:
+        - 农产品管理
+      summary: 取消收藏
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+
+  /orders:
+    post:
+      tags:
+        - 交易订单
+      summary: 创建订单
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - product_id
+                - quantity
+                - receiver_name
+                - receiver_phone
+                - receiver_address
+              properties:
+                product_id:
+                  type: integer
+                  description: 商品ID
+                quantity:
+                  type: integer
+                  description: 购买数量
+                  minimum: 1
+                  example: 10
+                receiver_name:
+                  type: string
+                  description: 收货人姓名
+                receiver_phone:
+                  type: string
+                  description: 收货人手机号
+                  pattern: '^1[3-9]\d{9}$'
+                receiver_address:
+                  type: string
+                  description: 收货详细地址
+                remark:
+                  type: string
+                  description: 订单备注
+                  maxLength: 200
+      responses:
+        '200':
+          description: 订单创建成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          order_id:
+                            type: integer
+                          order_no:
+                            type: string
+                          total_amount:
+                            type: number
+                          freight_fee:
+                            type: number
+                          payable_amount:
+                            type: number
+                          payment_params:
+                            type: object
+                            properties:
+                              method:
+                                type: string
+                                enum: [wechat, alipay]
+                              params:
+                                type: string
+                                description: 支付参数，直接调起支付
+              example:
+                code: 0
+                message: 订单创建成功
+                data:
+                  order_id: 50001
+                  order_no: "2026022712345678"
+                  total_amount: 299
+                  freight_fee: 10
+                  payable_amount: 309
+                  payment_params:
+                    method: wechat
+                    params: '{"appId":"wx...","timeStamp":"...","nonceStr":"...","package":"...","signType":"MD5","paySign":"..."}'
+                timestamp: 1709025600
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    get:
+      tags:
+        - 交易订单
+      summary: 获取订单列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, paid, shipped, completed, refunded, cancelled]
+          description: 订单状态筛选
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/OrderListItem'
+
+  /orders/{order_id}:
+    parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      tags:
+        - 交易订单
+      summary: 获取订单详情
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OrderDetail'
+
+  /orders/{order_id}/pay:
+    parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    post:
+      tags:
+        - 交易订单
+      summary: 发起支付
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - method
+              properties:
+                method:
+                  type: string
+                  enum: [wechat, alipay]
+                  description: 支付方式
+      responses:
+        '200':
+          description: 支付参数返回成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          payment_params:
+                            type: string
+                            description: 支付SDK所需参数
+
+  /orders/{order_id}/confirm:
+    parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    post:
+      tags:
+        - 交易订单
+      summary: 确认收货
+      description: 确认收货后，资金将解冻到卖家余额
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+
+  /orders/{order_id}/refund:
+    parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    post:
+      tags:
+        - 交易订单
+      summary: 申请退款
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  description: 退款原因
+                refund_amount:
+                  type: number
+                  description: 退款金额
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+
+  /orders/{order_id}/logistics:
+    parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      tags:
+        - 交易订单
+      summary: 查询物流信息
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LogisticsInfo'
+
+  /conversations:
+    get:
+      tags:
+        - IM消息
+      summary: 获取会话列表
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          conversations:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/Conversation'
+
+  /messages:
+    post:
+      tags:
+        - IM消息
+      summary: 发送消息
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - receiver_id
+                - msg_type
+                - content
+              properties:
+                receiver_id:
+                  type: integer
+                  description: 接收者ID
+                msg_type:
+                  type: string
+                  enum: [text, image, voice]
+                  description: 消息类型
+                content:
+                  type: string
+                  description: 消息内容
+                media_url:
+                  type: string
+                  description: 媒体文件URL (image/voice类型时必填)
+      responses:
+        '200':
+          description: 发送成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message_id:
+                            type: integer
+                          conversation_id:
+                            type: integer
+
+  /messages/{conversation_id}:
+    parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      tags:
+        - IM消息
+      summary: 获取历史消息
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: before_id
+          in: query
+          schema:
+            type: integer
+          description: 获取此消息之前的消息
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          messages:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/Message'
+                          has_more:
+                            type: boolean
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ApiResponse:
+      type: object
+      required:
+        - code
+        - message
+        - timestamp
+      properties:
+        code:
+          type: integer
+          description: 状态码，0表示成功
+        message:
+          type: string
+          description: 响应消息
+        timestamp:
+          type: integer
+          description: 响应时间戳(秒)
+
+    ProductListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        cover_image:
+          type: string
+        price:
+          type: number
+        original_price:
+          type: number
+          nullable: true
+        stock:
+          type: integer
+        unit:
+          type: string
+        location:
+          type: string
+        seller:
+          type: object
+          properties:
+            id:
+              type: integer
+            nickname:
+              type: string
+            avatar:
+              type: string
+            credit_score:
+              type: integer
+            is_verified:
+              type: boolean
+        distance:
+          type: number
+          description: 距离(公里)
+        sold_count:
+          type: integer
+        status:
+          type: string
+          enum: [pending, approved, rejected, sold_out]
+
+    ProductDetail:
+      allOf:
+        - $ref: '#/components/schemas/ProductListItem'
+        - type: object
+          properties:
+            description:
+              type: string
+            story:
+              type: string
+              nullable: true
+            images:
+              type: array
+              items:
+                type: string
+            video_url:
+              type: string
+              nullable: true
+            ai_generated_copy:
+              type: object
+              properties:
+                wechat:
+                  type: string
+                xiaohongshu:
+                  type: string
+                douyin:
+                  type: string
+            created_at:
+              type: string
+              format: date-time
+
+    ProductUpdateRequest:
+      type: object
+      properties:
+        price:
+          type: number
+        stock:
+          type: integer
+        description:
+          type: string
+
+    OrderListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_no:
+          type: string
+        product:
+          $ref: '#/components/schemas/ProductListItem'
+        total_amount:
+          type: number
+        status:
+          type: string
+          enum: [pending, paid, shipped, completed, refunded, cancelled]
+        payment_status:
+          type: string
+          enum: [unpaid, paid, refunded]
+        created_at:
+          type: string
+          format: date-time
+
+    OrderDetail:
+      allOf:
+        - $ref: '#/components/schemas/OrderListItem'
+        - type: object
+          properties:
+            buyer_id:
+              type: integer
+            seller_id:
+              type: integer
+            quantity:
+              type: integer
+            unit_price:
+              type: number
+            freight_fee:
+              type: number
+            receiver_name:
+              type: string
+            receiver_phone:
+              type: string
+            receiver_address:
+              type: string
+            logistics_company:
+              type: string
+              nullable: true
+            tracking_number:
+              type: string
+              nullable: true
+            paid_at:
+              type: string
+              format: date-time
+              nullable: true
+            shipped_at:
+              type: string
+              format: date-time
+              nullable: true
+            completed_at:
+              type: string
+              format: date-time
+              nullable: true
+
+    LogisticsInfo:
+      type: object
+      properties:
+        logistics_company:
+          type: string
+        tracking_number:
+          type: string
+        status:
+          type: string
+        traces:
+          type: array
+          items:
+            type: object
+            properties:
+              time:
+                type: string
+                format: date-time
+              status:
+                type: string
+              description:
+                type: string
+
+    Conversation:
+      type: object
+      properties:
+        conversation_id:
+          type: integer
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            nickname:
+              type: string
+            avatar:
+              type: string
+        last_message:
+          type: object
+          properties:
+            content:
+              type: string
+            created_at:
+              type: string
+              format: date-time
+        unread_count:
+          type: integer
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        sender_id:
+          type: integer
+        receiver_id:
+          type: integer
+        msg_type:
+          type: string
+          enum: [text, image, voice, system]
+        content:
+          type: string
+        media_url:
+          type: string
+          nullable: true
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+  responses:
+    Success:
+      description: 操作成功
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 0
+            message: success
+            timestamp: 1709025600
+
+    BadRequest:
+      description: 请求参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 10001
+            message: 参数错误
+            details: 手机号格式不正确
+            timestamp: 1709025600
+
+    Unauthorized:
+      description: 未授权
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 10002
+            message: 未登录
+            timestamp: 1709025600
+
+    Forbidden:
+      description: 权限不足
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 10003
+            message: 无权限
+            timestamp: 1709025600
+
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 10004
+            message: 资源不存在
+            timestamp: 1709025600
+
+    RateLimited:
+      description: 请求过于频繁
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 10005
+            message: 请求过于频繁
+            timestamp: 1709025600

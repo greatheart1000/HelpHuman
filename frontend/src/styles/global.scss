@@ -1,0 +1,279 @@
+/* 帮助网全局样式 - 无障碍设计优先 */
+
+/* ========== 重置样式 ========== */
+* {
+  box-sizing: border-box;
+}
+
+/* ========== 无障碍：高对比度文字 ========== */
+.text-primary {
+  color: #262626;
+}
+
+.text-secondary {
+  color: #595959;
+}
+
+.text-muted {
+  color: #8C8C8C;
+}
+
+.text-disabled {
+  color: #BFBFBF;
+}
+
+/* ========== 状态颜色 ========== */
+.text-success {
+  color: #52C41A;
+}
+
+.text-warning {
+  color: #FA8C16;
+}
+
+.text-danger {
+  color: #F5222D;
+}
+
+.text-info {
+  color: #1890FF;
+}
+
+/* ========== 大按钮样式（老年人友好） ========== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px; /* 触控友好 */
+  padding: 12px 24px;
+  font-size: 20px;
+  font-weight: 500;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: #52C41A;
+  color: #FFFFFF;
+}
+
+.btn-primary:active {
+  background-color: #389E0D;
+}
+
+.btn-secondary {
+  background-color: #FFFFFF;
+  color: #52C41A;
+  border: 2px solid #52C41A;
+}
+
+.btn-danger {
+  background-color: #F5222D;
+  color: #FFFFFF;
+}
+
+.btn-disabled {
+  background-color: #D9D9D9;
+  color: #FFFFFF;
+  cursor: not-allowed;
+}
+
+/* ========== 大圆角按钮（语音输入等） ========== */
+.btn-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-circle-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ========== 卡片样式 ========== */
+.card {
+  background-color: #FFFFFF;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #262626;
+}
+
+.card-body {
+  font-size: 18px;
+  color: #595959;
+  line-height: 1.6;
+}
+
+/* ========== 输入框样式（大字体） ========== */
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-size: 18px;
+  border: 2px solid #D9D9D9;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  color: #262626;
+}
+
+.input:focus {
+  border-color: #52C41A;
+  outline: none;
+}
+
+.input::placeholder {
+  color: #BFBFBF;
+}
+
+.input-disabled {
+  background-color: #F5F5F5;
+  color: #BFBFBF;
+  cursor: not-allowed;
+}
+
+/* ========== 标签样式 ========== */
+.tag {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 16px;
+  border-radius: 4px;
+  background-color: #F5F5F5;
+  color: #595959;
+}
+
+.tag-primary {
+  background-color: #F6FFED;
+  color: #52C41A;
+}
+
+.tag-danger {
+  background-color: #FFF2F0;
+  color: #F5222D;
+}
+
+.tag-warning {
+  background-color: #FFF7E6;
+  color: #FA8C16;
+}
+
+/* ========== 分割线 ========== */
+.divider {
+  height: 1px;
+  background-color: #E8E8E8;
+  margin: 16px 0;
+}
+
+.divider-text {
+  display: flex;
+  align-items: center;
+  color: #8C8C8C;
+  font-size: 16px;
+}
+
+.divider-text::before,
+.divider-text::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #E8E8E8;
+}
+
+.divider-text::before {
+  margin-right: 12px;
+}
+
+.divider-text::after {
+  margin-left: 12px;
+}
+
+/* ========== 安全区域适配 ========== */
+.safe-area-inset-top {
+  padding-top: constant(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-area-inset-bottom {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ========== 动画 ========== */
+.fade-in {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* ========== 工具类 ========== */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-ellipsis-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ========== 清除浮动 ========== */
+.clearfix::after {
+  content: '';
+  display: block;
+  clear: both;
+}

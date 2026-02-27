@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(chmod:*)",
+      "Bash(bash:*)",
+      "Edit(**)",
+      "Read(**)",
+      "Skill(xlsx)",
+      "Skill(code-reviewer)",
+      "mcp__web-reader__webReader",
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "Bash(uv venv:*)",
+      "Bash(uv pip install:*)",
+      "Bash(source:*)",
+      "Bash(curl:*)",
+      "Bash(cat:*)",
+      "Bash(pkill:*)",
+      "Bash(git init:*)",
+      "Bash(git branch:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)",
+      "Bash(docker:*)",
+      "Bash(docker-compose:*)",
+      "Bash(go version:*)",
+      "Bash(node:*)",
+      "Bash(npm:*)",
+      "Bash(mysql:*)",
+      "Bash(redis-cli:*)",
+      "Bash(gh auth status:*)"
+    ],
+    "auto_approve": [
+      "read",
+      "write",
+      "shell"
+    ],
+    "trusted_dirs": [
+      "D:\\project\\AAPersonalInnovation\\HelpHuman"
+    ]
+  },
+  "mode": "auto-edit"
+}

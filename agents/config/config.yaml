@@ -1,0 +1,71 @@
+# HelpHuman Agent System Configuration
+# Main configuration file
+
+# LLM Configuration
+llm:
+  provider: "qwen"  # qwen, openai, zhipu, deepseek
+  model: "qwen-turbo"
+  temperature: 0.7
+  max_tokens: 2000
+  # API keys should be set in environment variables
+
+# Vector Store Configuration
+vector_store:
+  mode: "auto"  # auto, memory, milvus
+  dimension: 768
+  milvus:
+    host: "localhost"
+    port: "19530"
+    collection_name: "helpnet_vectors"
+
+# Embedding Configuration
+embedding:
+  provider: "local"  # local, qwen, openai
+  model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  dimension: 384
+  cache_size: 1000
+
+# Intent Recognition Configuration
+intent:
+  # Confidence threshold for rule-based matching
+  rule_confidence_threshold: 0.7
+  # Use LLM for low-confidence cases
+  use_llm_fallback: true
+  # Vector similarity threshold for semantic matching
+  vector_similarity_threshold: 0.6
+  # Enable hybrid matching (rules + vectors)
+  enable_hybrid_matching: true
+
+# Job Matching Configuration
+job_matching:
+  # Number of jobs to return
+  top_k: 10
+  # Minimum match score to include in results
+  min_match_score: 0.3
+  # Use vector search for job matching
+  use_vector_search: true
+  # Fallback to mock data if vector search fails
+  fallback_to_mock: true
+  # Job vector index name
+  index_name: "jobs_index"
+
+# Agricultural Agent Configuration
+agricultural:
+  knowledge_base_type: "agricultural"
+  use_rag: true
+
+# Psychological Agent Configuration
+psychological:
+  knowledge_base_type: "psychological"
+  use_rag: true
+  crisis_detection_enabled: true
+
+# Streaming Configuration
+streaming:
+  enabled: true
+  chunk_size: 50
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {name} | {message}"

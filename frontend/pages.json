@@ -1,0 +1,134 @@
+{
+  "pages": [
+    {
+      "path": "src/pages/index/index",
+      "style": {
+        "navigationBarTitleText": "帮助网",
+        "navigationBarBackgroundColor": "#52C41A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F5F5F5",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "src/pages/sell/index",
+      "style": {
+        "navigationBarTitleText": "我要卖货",
+        "navigationBarBackgroundColor": "#52C41A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "path": "src/pages/orders/index",
+      "style": {
+        "navigationBarTitleText": "我的订单",
+        "navigationBarBackgroundColor": "#52C41A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F5F5F5"
+      }
+    },
+    {
+      "path": "src/pages/profile/index",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationBarBackgroundColor": "#52C41A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F5F5F5"
+      }
+    },
+    {
+      "path": "src/pages/product/detail",
+      "style": {
+        "navigationBarTitleText": "商品详情",
+        "navigationBarBackgroundColor": "#52C41A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F5F5F5"
+      }
+    },
+    {
+      "path": "src/pages/cart/index",
+      "style": {
+        "navigationBarTitleText": "购物车",
+        "navigationBarBackgroundColor": "#52C41A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F5F5F5"
+      }
+    },
+    {
+      "path": "src/pages/address/index",
+      "style": {
+        "navigationBarTitleText": "收货地址",
+        "navigationBarBackgroundColor": "#52C41A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F5F5F5"
+      }
+    },
+    {
+      "path": "src/pages/order/confirm",
+      "style": {
+        "navigationBarTitleText": "确认订单",
+        "navigationBarBackgroundColor": "#52C41A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F5F5F5"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "帮助网",
+    "navigationBarBackgroundColor": "#52C41A",
+    "backgroundColor": "#F5F5F5",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#52C41A",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "src/pages/index/index",
+        "iconPath": "static/icons/home.png",
+        "selectedIconPath": "static/icons/home-active.png",
+        "text": "首页"
+      },
+      {
+        "pagePath": "src/pages/sell/index",
+        "iconPath": "static/icons/sell.png",
+        "selectedIconPath": "static/icons/sell-active.png",
+        "text": "卖货"
+      },
+      {
+        "pagePath": "src/pages/orders/index",
+        "iconPath": "static/icons/order.png",
+        "selectedIconPath": "static/icons/order-active.png",
+        "text": "订单"
+      },
+      {
+        "pagePath": "src/pages/profile/index",
+        "iconPath": "static/icons/profile.png",
+        "selectedIconPath": "static/icons/profile-active.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "condition": {
+    "current": 0,
+    "list": [
+      {
+        "name": "首页",
+        "path": "src/pages/index/index"
+      },
+      {
+        "name": "我要卖货",
+        "path": "src/pages/sell/index"
+      },
+      {
+        "name": "商品详情",
+        "path": "src/pages/product/detail"
+      }
+    ]
+  }
+}

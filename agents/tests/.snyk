@@ -1,0 +1,21 @@
+# Snyk Configuration for Dependency Scanning
+# Run: snyk test
+
+# Exclude test dependencies from scanning
+exclude:
+  - path: "tests/**"
+    reason: "Test code"
+
+# Ignore specific vulnerabilities with expiration
+ignore:
+  # Example: Ignore a specific CVE until fixed
+  # - CVE-2023-1234:
+  #     reason: "Waiting for upstream fix"
+  #     expires: 2026-03-31T00:00:00Z
+
+# Severity threshold
+severity-threshold: medium
+
+# Organization settings
+organization: helpnet
+project: helpnet-backend
